@@ -82,6 +82,17 @@
       }
     },
     {
+        "id": 9,
+        "enabled": true,
+        "command": {
+            "type": "WATERSHED",
+            "maximumFinderTolerance": 0.5,
+            "minObjectSize": 0,
+            "seedSource": "DISTANCE_MAP",
+            "smoothingSigma": 0
+        }
+    },
+    {
       "id": 7,
       "enabled": true,
       "command": {
