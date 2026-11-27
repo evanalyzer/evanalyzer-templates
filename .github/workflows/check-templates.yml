@@ -2,7 +2,7 @@ name: Check templates against schema
 
 # Validates every .evamodule/.evatemplate file in this repo by deserializing it
 # with evanalyzer's actual ModuleTemplate/ProjectTemplate types
-# (evanalyzer/evanalyzer's crates/cfg/examples/check_templates.rs) - the same
+# (evanalyzer/evanalyzer's crates/app/examples/check_templates.rs) - the same
 # types and the same serde_json::from_str call the GUI/CLI use to load
 # templates. That's stronger than validating against
 # docs/module_template.schema.json / docs/project_template.schema.json with
@@ -73,4 +73,4 @@ jobs:
       - name: Check every template against the current schema
         run: |
           cargo run --manifest-path evanalyzer/Cargo.toml \
-            -p evanalyzer_cfg --example check_templates -- evanalyzer-templates
+            -p evanalyzer_app --example check_templates -- evanalyzer-templates
