@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 4,
+  "key": "SPOTNET",
+  "meta": {
+    "name": "SpotNet",
+    "shortDescription": "Using SpotNet Deep-Learning model to detect spots in images",
+    "description": "Using SpotNet Deep-Learning model to detect spots in images.\nSpotNet output are the maxima of the spots. A grow region command afterwards gives the spot area in addition to the spot centers.",
+    "authors": [
+      {
+        "fullName": "Joachim Danmayr",
+        "organization": "EVAnalyzer"
+      }
+    ],
+    "creationTime": "2026-11-29T19:32:06.592885017Z",
+    "version": 1,
+    "category": "Spot Detection",
+    "tags": [
+      "spots",
+      "ev",
+      "deep-learning"
+    ],
+    "appVersion": "0.1.0"
+  },
+  "classes": [
+    {
+      "id": 1,
+      "color": "#ffeedd82",
+      "name": "Spot centers",
+      "notes": "",
+      "results": "objects"
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "enabled": true,
+      "command": {
+        "type": "SPOTNET",
+        "modelPath": "",
+        "segmentationClass": 1,
+        "threshold": 0.5,
+        "reference": {
+          "type": "CHANNEL",
+          "channel": 3
+        },
+        "pieceSize": {
+          "type": "AUTO"
+        },
+        "normalization": {
+          "type": "MODEL_DEFAULT"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "enabled": true,
+      "command": {
+        "type": "EXTRACT_OBJECTS",
+        "maxObjectsBeforeFail": 100000,
+        "classMapping": [
+          {
+            "segmentationClass": 1,
+            "objectClass": {
+              "LOCAL": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "enabled": true,
+      "command": {
+        "type": "GROW_REGIONS",
+        "seeds": {
+          "LOCAL": 1
+        },
+        "growthChannel": "PIPELINE_STEP",
+        "smoothing": {
+          "type": "GAUSSIAN",
+          "sigma": 1.5,
+          "unit": "PIXELS"
+        },
+        "objectsAre": "BRIGHT",
+        "order": "INTENSITY",
+        "stop": {
+          "type": "RELATIVE",
+          "fraction": 0.5
+        },
+        "maxDistance": 20.0,
+        "distanceUnit": "PIXELS",
+        "whenRegionsMeet": {
+          "type": "SEPARATE"
+        },
+        "mask": "UNSET",
+        "outputClass": {
+          "GLOBAL": 1
+        },
+        "excludeAtEdges": false
+      }
+    }
+  ],
+  "parameters": [
+    {
+      "key": "model_path",
+      "label": "Model Path",
+      "description": "",
+      "default": "",
+      "bindings": [
+        {
+          "step": 1,
+          "param": "model_path"
+        }
+      ]
+    },
+    {
+      "key": "structure_channel",
+      "label": "Structure Channel",
+      "description": "",
+      "default": 3,
+      "bindings": [
+        {
+          "step": 1,
+          "param": "reference.channel"
+        }
+      ]
+    },
+    {
+      "key": "spot_centers",
+      "label": "Spot Centers",
+      "description": "The spot centers",
+      "default": "L1",
+      "bindings": [
+        {
+          "step": 2,
+          "param": "class_mapping.0.object_class"
+        },
+        {
+          "step": 3,
+          "param": "seeds"
+        }
+      ]
+    },
+    {
+      "key": "output_class",
+      "label": "Output Class",
+      "description": "The class of the spot area.",
+      "default": 1,
+      "bindings": [
+        {
+          "step": 3,
+          "param": "output_class"
+        }
+      ]
+    }
+  ],
+  "uses": []
+}
